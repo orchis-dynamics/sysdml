@@ -44,7 +44,8 @@ export declare enum ErrorCode {
     ExpectedIntegerOne = 42,
     DuplicateUnit = 43,
     ExpectedModule = 44,
-    ExpectedIdent = 45
+    ExpectedIdent = 45,
+    Interrupted = 46
 }
 export declare function errorCodeDescription(code: ErrorCode): string;
 //# sourceMappingURL=errors.d.ts.map

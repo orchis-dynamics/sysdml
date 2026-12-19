@@ -16,10 +16,17 @@ class Sim {
         }
         const backend = model.project.backend;
         const handle = await backend.simNew(model.handle, enableLtm, engine);
-        for (const [name, value] of Object.entries(overrides)) {
-            await backend.simSetValue(handle, name, value);
+        const sim = new Sim(handle, model, overrides, enableLtm);
+        try {
+            for (const [name, value] of Object.entries(overrides)) {
+                await backend.simSetValue(handle, name, value);
+            }
         }
-        return new Sim(handle, model, overrides, enableLtm);
+        catch (err) {
+            sim[Symbol.dispose]();
+            throw err;
+        }
+        return sim;
     }
     get handle() {
         this.checkDisposed();
@@ -90,19 +97,11 @@ class Sim {
     }
     async getRun() {
         this.checkDisposed();
-        const varNames = await this.getVarNames();
-        const allNames = varNames.includes('time') ? varNames : [...varNames, 'time'];
-        const seriesArrays = await Promise.all(allNames.map((name) => this.getSeries(name)));
+        const { varNames, stepCount, values } = await this.backend.simGetResults(this._handle);
         const results = new Map();
-        for (let i = 0; i < allNames.length; i++) {
-            results.set(allNames[i], seriesArrays[i]);
-        }
-        const wantLinks = this.ltmEnabled;
-        const [loops, links, stepCount] = await Promise.all([
-            this._model.loops(),
-            wantLinks ? this.getLinks() : Promise.resolve([]),
-            this.getStepCount(),
-        ]);
+        varNames.forEach((name, i) => results.set(name, values.subarray(i * stepCount, (i + 1) * stepCount)));
+        const analyzed = this.ltmEnabled;
+        const [loops, links] = analyzed ? await Promise.all([this._model.loops(), this.getLinks()]) : [[], []];
         return new run_1.Run({
             varNames,
             results,

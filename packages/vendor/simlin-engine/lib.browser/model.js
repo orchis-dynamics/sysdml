@@ -1,3 +1,4 @@
+import { canonicalizeIdent } from './internal/canonicalize';
 import { SimlinErrorSeverity } from './internal/types';
 import { ErrorCode } from './errors';
 import { Sim } from './sim';
@@ -19,12 +20,6 @@ function parseDt(dt) {
     }
     const value = parseFloat(trimmed);
     return isNaN(value) ? 1 : value;
-}
-function canonicalizeModelName(name) {
-    return name
-        .trim()
-        .toLowerCase()
-        .replace(/[\s_]+/g, '_');
 }
 export const SIMLIN_VARTYPE_STOCK = 1 << 0;
 export const SIMLIN_VARTYPE_FLOW = 1 << 1;
@@ -196,6 +191,11 @@ export class Model {
         this.checkDisposed();
         return await this.backend.modelGetIncomingLinks(this._handle, varName);
     }
+    async getIncomingLinksOf(varNames) {
+        this.checkDisposed();
+        const links = await this.backend.modelGetIncomingLinksOf(this._handle, varNames);
+        return new Map(varNames.flatMap((name, i) => (links[i] === null ? [] : [[name, links[i]]])));
+    }
     async getLinks() {
         this.checkDisposed();
         return await this.backend.modelGetLinks(this._handle);
@@ -243,12 +243,12 @@ export class Model {
         if (actualModelName === null) {
             return [];
         }
-        const canonicalName = canonicalizeModelName(actualModelName);
+        const canonicalName = canonicalizeIdent(actualModelName);
         const modelErrors = errorDetails.filter((detail) => {
             if (!detail.modelName) {
                 return false;
             }
-            return canonicalizeModelName(detail.modelName) === canonicalName;
+            return canonicalizeIdent(detail.modelName) === canonicalName;
         });
         return modelErrors.map((detail) => ({
             severity: detail.severity === SimlinErrorSeverity.Warning ? 'warning' : 'error',
@@ -266,8 +266,13 @@ export class Model {
         this.checkDisposed();
         const { analyzeLtm = false, engine = 'vm' } = options;
         const sim = await this.simulate(overrides, { enableLtm: analyzeLtm, engine });
-        await sim.runToEnd();
-        return await sim.getRun();
+        try {
+            await sim.runToEnd();
+            return await sim.getRun();
+        }
+        finally {
+            sim[Symbol.dispose]();
+        }
     }
     async baseCase() {
         this.checkDisposed();

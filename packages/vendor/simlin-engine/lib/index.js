@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SimlinUnitErrorKind = exports.SimlinErrorKind = exports.ErrorCode = exports.errorCodeDescription = exports.ModelPatchBuilder = exports.Run = exports.Sim = exports.SIMLIN_VARTYPE_MODULE = exports.SIMLIN_VARTYPE_AUX = exports.SIMLIN_VARTYPE_FLOW = exports.SIMLIN_VARTYPE_STOCK = exports.Model = exports.Project = void 0;
+exports.SimlinUnitErrorKind = exports.SimlinErrorSeverity = exports.SimlinErrorKind = exports.ErrorCode = exports.errorCodeDescription = exports.ModelPatchBuilder = exports.Run = exports.Sim = exports.SIMLIN_VARTYPE_MODULE = exports.SIMLIN_VARTYPE_AUX = exports.SIMLIN_VARTYPE_FLOW = exports.SIMLIN_VARTYPE_STOCK = exports.Model = exports.Project = void 0;
 exports.configureWasm = configureWasm;
 exports.ready = ready;
 exports.isReady = isReady;
@@ -40,6 +40,7 @@ __exportStar(require("./types"), exports);
 __exportStar(require("./json-types"), exports);
 var types_1 = require("./internal/types");
 Object.defineProperty(exports, "SimlinErrorKind", { enumerable: true, get: function () { return types_1.SimlinErrorKind; } });
+Object.defineProperty(exports, "SimlinErrorSeverity", { enumerable: true, get: function () { return types_1.SimlinErrorSeverity; } });
 Object.defineProperty(exports, "SimlinUnitErrorKind", { enumerable: true, get: function () { return types_1.SimlinUnitErrorKind; } });
 const backend_factory_1 = require("@simlin/engine/internal/backend-factory");
 function configureWasm(config) {

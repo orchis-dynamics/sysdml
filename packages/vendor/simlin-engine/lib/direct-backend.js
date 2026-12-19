@@ -53,6 +53,7 @@ function convertLinks(linksPtr) {
             polarity: convertLinkPolarity(link.polarity),
             score: link.score ?? undefined,
             relativeScore: link.relativeScore ?? undefined,
+            scoredInputCount: link.scoredInputCount,
         }));
     }
     finally {
@@ -236,6 +237,19 @@ class DirectBackend {
     modelGetIncomingLinks(handle, varName) {
         return (0, model_1.simlin_model_get_incoming_links)(this.getModelPtr(handle), varName);
     }
+    modelGetIncomingLinksOf(handle, varNames) {
+        return varNames.map((name) => {
+            try {
+                return this.modelGetIncomingLinks(handle, name);
+            }
+            catch (e) {
+                if (e instanceof error_1.SimlinError) {
+                    return null;
+                }
+                throw e;
+            }
+        });
+    }
     modelGetLinks(handle) {
         const linksPtr = (0, model_1.simlin_model_get_links)(this.getModelPtr(handle));
         return convertLinks(linksPtr);
@@ -338,10 +352,18 @@ class DirectBackend {
         }
         return slot;
     }
+    throwIfWasmRuntimeError(exports) {
+        const err = (0, wasmgen_1.decodeWasmError)(exports.get_error());
+        if (err === undefined) {
+            return;
+        }
+        throw new Error(`simulation error ${err.code} raised by the wasm engine (conveyor plan ${err.belt})`);
+    }
     simRunTo(handle, time) {
         const entry = this.getEntry(handle, 'sim');
         if (entry.engine === 'wasm') {
             entry.wasmExports.run_to(time);
+            this.throwIfWasmRuntimeError(entry.wasmExports);
             return;
         }
         (0, sim_1.simlin_sim_run_to)(entry.ptr, time);
@@ -350,6 +372,7 @@ class DirectBackend {
         const entry = this.getEntry(handle, 'sim');
         if (entry.engine === 'wasm') {
             entry.wasmExports.run_to(entry.wasmStopTime);
+            this.throwIfWasmRuntimeError(entry.wasmExports);
             return;
         }
         (0, sim_1.simlin_sim_run_to_end)(entry.ptr);
@@ -413,6 +436,13 @@ class DirectBackend {
             return names;
         }
         return (0, sim_1.simlin_sim_get_var_names)(entry.ptr);
+    }
+    simGetResults(handle) {
+        const varNames = this.simGetVarNames(handle);
+        const stepCount = this.simGetStepCount(handle);
+        const values = new Float64Array(varNames.length * stepCount);
+        varNames.forEach((name, i) => values.set(this.simGetSeries(handle, name), i * stepCount));
+        return { varNames, stepCount, values };
     }
     simGetLinks(handle) {
         const entry = this.getEntry(handle, 'sim');

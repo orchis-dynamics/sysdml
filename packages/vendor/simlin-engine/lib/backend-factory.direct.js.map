@@ -1,0 +1,1 @@
+{"version":3,"file":"backend-factory.direct.js","sourceRoot":"","sources":["../src/backend-factory.direct.ts"],"names":[],"mappings":";;;;AAcA,qDAAiD;AAEjD,IAAI,aAAa,GAAyB,IAAI,CAAC;AAE/C;IACE,IAAI,CAAC,aAAa,EAAE,CAAC;QACnB,aAAa,GAAG,IAAI,8BAAa,EAAE,CAAC;IACtC,CAAC;IACD,OAAO,aAAa,CAAC;AACvB,CAAC;AAED;IACE,aAAa,GAAG,IAAI,CAAC;AACvB,CAAC"}

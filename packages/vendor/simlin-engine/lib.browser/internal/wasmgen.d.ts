@@ -13,11 +13,17 @@ export interface WasmBlobExports {
     reset(): void;
     set_value(offset: number, value: number): number;
     clear_values(): void;
+    get_error(): bigint;
     n_slots: WebAssembly.Global;
     n_chunks: WebAssembly.Global;
     results_offset: WebAssembly.Global;
     saved_steps: WebAssembly.Global;
 }
+export interface WasmRuntimeError {
+    code: number;
+    belt: number;
+}
+export declare function decodeWasmError(word: bigint): WasmRuntimeError | undefined;
 export declare function simlin_model_compile_to_wasm(model: SimlinModelPtr, enableLtm: boolean): {
     wasm: Uint8Array;
     layout: Uint8Array;

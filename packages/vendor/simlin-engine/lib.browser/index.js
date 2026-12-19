@@ -6,7 +6,7 @@ export { ModelPatchBuilder } from './patch';
 export { errorCodeDescription, ErrorCode } from './errors';
 export * from './types';
 export * from './json-types';
-export { SimlinErrorKind, SimlinUnitErrorKind } from './internal/types';
+export { SimlinErrorKind, SimlinErrorSeverity, SimlinUnitErrorKind } from './internal/types';
 import { getBackend } from '@simlin/engine/internal/backend-factory';
 export function configureWasm(config) {
     getBackend().configureWasm(config);

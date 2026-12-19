@@ -46,6 +46,7 @@ export var SimlinErrorCode;
     SimlinErrorCode[SimlinErrorCode["DuplicateUnit"] = 43] = "DuplicateUnit";
     SimlinErrorCode[SimlinErrorCode["ExpectedModule"] = 44] = "ExpectedModule";
     SimlinErrorCode[SimlinErrorCode["ExpectedIdent"] = 45] = "ExpectedIdent";
+    SimlinErrorCode[SimlinErrorCode["Interrupted"] = 46] = "Interrupted";
 })(SimlinErrorCode || (SimlinErrorCode = {}));
 export var SimlinErrorKind;
 (function (SimlinErrorKind) {
@@ -67,6 +68,12 @@ export var SimlinErrorSeverity;
     SimlinErrorSeverity[SimlinErrorSeverity["Error"] = 0] = "Error";
     SimlinErrorSeverity[SimlinErrorSeverity["Warning"] = 1] = "Warning";
 })(SimlinErrorSeverity || (SimlinErrorSeverity = {}));
+export var SimlinReadPast;
+(function (SimlinReadPast) {
+    SimlinReadPast[SimlinReadPast["None"] = 0] = "None";
+    SimlinReadPast[SimlinReadPast["BeforeFirst"] = 1] = "BeforeFirst";
+    SimlinReadPast[SimlinReadPast["AfterLast"] = 2] = "AfterLast";
+})(SimlinReadPast || (SimlinReadPast = {}));
 export var SimlinJsonFormat;
 (function (SimlinJsonFormat) {
     SimlinJsonFormat[SimlinJsonFormat["Native"] = 0] = "Native";

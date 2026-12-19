@@ -13,13 +13,10 @@ export type SimHandle = Handle & {
     __brand: 'sim';
 };
 export type SimEngine = 'vm' | 'wasm';
-export interface SimRunResult {
+export interface SimResults {
     varNames: string[];
-    results: Map<string, Float64Array>;
     stepCount: number;
-    loops: Loop[];
-    links: Link[];
-    overrides: Record<string, number>;
+    values: Float64Array;
 }
 export type MaybePromise<T> = T | Promise<T>;
 export interface EngineBackend {
@@ -46,6 +43,7 @@ export interface EngineBackend {
     modelGetName(handle: ModelHandle): MaybePromise<string>;
     modelDispose(handle: ModelHandle): MaybePromise<void>;
     modelGetIncomingLinks(handle: ModelHandle, varName: string): MaybePromise<string[]>;
+    modelGetIncomingLinksOf(handle: ModelHandle, varNames: readonly string[]): MaybePromise<(string[] | null)[]>;
     modelGetLinks(handle: ModelHandle): MaybePromise<Link[]>;
     modelGetLoops(handle: ModelHandle): MaybePromise<Loop[]>;
     modelGetLatexEquation(handle: ModelHandle, ident: string): MaybePromise<string | null>;
@@ -63,6 +61,7 @@ export interface EngineBackend {
     simSetValue(handle: SimHandle, name: string, value: number): MaybePromise<void>;
     simGetSeries(handle: SimHandle, name: string): MaybePromise<Float64Array>;
     simGetVarNames(handle: SimHandle): MaybePromise<string[]>;
+    simGetResults(handle: SimHandle): MaybePromise<SimResults>;
     simGetLinks(handle: SimHandle): MaybePromise<Link[]>;
 }
 //# sourceMappingURL=backend.d.ts.map

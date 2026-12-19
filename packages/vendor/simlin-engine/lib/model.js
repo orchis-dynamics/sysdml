@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Model = exports.SIMLIN_VARTYPE_MODULE = exports.SIMLIN_VARTYPE_AUX = exports.SIMLIN_VARTYPE_FLOW = exports.SIMLIN_VARTYPE_STOCK = void 0;
+const canonicalize_1 = require("./internal/canonicalize");
 const types_1 = require("./internal/types");
 const errors_1 = require("./errors");
 const sim_1 = require("./sim");
@@ -22,12 +23,6 @@ function parseDt(dt) {
     }
     const value = parseFloat(trimmed);
     return isNaN(value) ? 1 : value;
-}
-function canonicalizeModelName(name) {
-    return name
-        .trim()
-        .toLowerCase()
-        .replace(/[\s_]+/g, '_');
 }
 exports.SIMLIN_VARTYPE_STOCK = 1 << 0;
 exports.SIMLIN_VARTYPE_FLOW = 1 << 1;
@@ -199,6 +194,11 @@ class Model {
         this.checkDisposed();
         return await this.backend.modelGetIncomingLinks(this._handle, varName);
     }
+    async getIncomingLinksOf(varNames) {
+        this.checkDisposed();
+        const links = await this.backend.modelGetIncomingLinksOf(this._handle, varNames);
+        return new Map(varNames.flatMap((name, i) => (links[i] === null ? [] : [[name, links[i]]])));
+    }
     async getLinks() {
         this.checkDisposed();
         return await this.backend.modelGetLinks(this._handle);
@@ -246,12 +246,12 @@ class Model {
         if (actualModelName === null) {
             return [];
         }
-        const canonicalName = canonicalizeModelName(actualModelName);
+        const canonicalName = (0, canonicalize_1.canonicalizeIdent)(actualModelName);
         const modelErrors = errorDetails.filter((detail) => {
             if (!detail.modelName) {
                 return false;
             }
-            return canonicalizeModelName(detail.modelName) === canonicalName;
+            return (0, canonicalize_1.canonicalizeIdent)(detail.modelName) === canonicalName;
         });
         return modelErrors.map((detail) => ({
             severity: detail.severity === types_1.SimlinErrorSeverity.Warning ? 'warning' : 'error',
@@ -269,8 +269,13 @@ class Model {
         this.checkDisposed();
         const { analyzeLtm = false, engine = 'vm' } = options;
         const sim = await this.simulate(overrides, { enableLtm: analyzeLtm, engine });
-        await sim.runToEnd();
-        return await sim.getRun();
+        try {
+            await sim.runToEnd();
+            return await sim.getRun();
+        }
+        finally {
+            sim[Symbol.dispose]();
+        }
     }
     async baseCase() {
         this.checkDisposed();

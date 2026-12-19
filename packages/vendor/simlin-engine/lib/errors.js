@@ -50,6 +50,7 @@ var ErrorCode;
     ErrorCode[ErrorCode["DuplicateUnit"] = 43] = "DuplicateUnit";
     ErrorCode[ErrorCode["ExpectedModule"] = 44] = "ExpectedModule";
     ErrorCode[ErrorCode["ExpectedIdent"] = 45] = "ExpectedIdent";
+    ErrorCode[ErrorCode["Interrupted"] = 46] = "Interrupted";
 })(ErrorCode || (exports.ErrorCode = ErrorCode = {}));
 function errorCodeDescription(code) {
     switch (code) {
@@ -145,6 +146,8 @@ function errorCodeDescription(code) {
             return 'Expected a module, found a non-module';
         case ErrorCode.ExpectedIdent:
             return 'Expected an identifier';
+        case ErrorCode.Interrupted:
+            return 'Stopped for other work on the project; try again';
     }
     return 'Unknown error from core engine';
 }

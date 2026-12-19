@@ -2,6 +2,13 @@ import { getExports } from '@simlin/engine/internal/wasm';
 import { free, copyFromWasm, allocOutPtr, readOutPtr, allocOutUsize, readOutUsize } from './memory';
 import { simlin_error_free, simlin_error_get_code, simlin_error_get_message, readAllErrorDetails, SimlinError, } from './error';
 const textDecoder = new TextDecoder();
+export function decodeWasmError(word) {
+    const code = Number(BigInt.asUintN(32, word));
+    if (code === 0) {
+        return undefined;
+    }
+    return { code, belt: Number(BigInt.asUintN(32, word >> 32n)) };
+}
 export function simlin_model_compile_to_wasm(model, enableLtm) {
     const fn = getExports().simlin_model_compile_to_wasm;
     const outWasmPtr = allocOutPtr();

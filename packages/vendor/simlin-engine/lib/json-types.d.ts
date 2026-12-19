@@ -16,12 +16,49 @@ export interface JsonDataSource {
     rowOrCol: string;
     cell: string;
 }
+export interface JsonConveyor {
+    transitTime: string;
+    capacity?: string;
+    inflowLimit?: string;
+    sample?: string;
+    arrest?: string;
+    discrete?: boolean;
+    batchIntegrity?: boolean;
+    oneAtATime?: boolean;
+    exponentialLeak?: boolean;
+    ignoreEarlierZoneLosses?: boolean;
+}
+export interface JsonLeakage {
+    fraction?: string;
+    integers?: boolean;
+    zoneStart?: string;
+    zoneEnd?: string;
+}
+export type JsonSpreadFlow = {
+    type: 'beginning';
+} | {
+    type: 'even';
+} | {
+    type: 'dest';
+} | {
+    type: 'dist';
+    distribution: string;
+} | {
+    type: 'source';
+};
+export interface JsonQueue {
+}
 export interface JsonCompat {
     activeInitial?: string;
     nonNegative?: boolean;
     canBeModuleInput?: boolean;
     isPublic?: boolean;
     dataSource?: JsonDataSource;
+    conveyor?: JsonConveyor;
+    leakage?: JsonLeakage;
+    spreadflow?: JsonSpreadFlow;
+    queue?: JsonQueue;
+    overflow?: boolean;
 }
 export interface JsonElementEquation {
     subscript: string;
@@ -273,6 +310,22 @@ export interface UpdateStockFlowsPayload {
     inflows: string[];
     outflows: string[];
 }
+export interface SetEquationPayload {
+    ident: string;
+    equation: string;
+}
+export interface SetUnitsPayload {
+    ident: string;
+    units: string;
+}
+export interface SetNotesPayload {
+    ident: string;
+    notes: string;
+}
+export interface SetLookupPayload {
+    ident: string;
+    lookup: JsonGraphicalFunction | null;
+}
 export interface SetSimSpecsPayload {
     simSpecs: JsonSimSpecs;
 }
@@ -300,6 +353,14 @@ export interface RenameVariableOp {
     type: 'renameVariable';
     payload: RenameVariablePayload;
 }
+export interface EditViewOp {
+    type: 'editView';
+    payload: {
+        index: number;
+        upsert: JsonViewElement[];
+        remove: number[];
+    };
+}
 export interface UpsertViewOp {
     type: 'upsertView';
     payload: UpsertViewPayload;
@@ -323,7 +384,23 @@ export interface UpdateStockFlowsOp {
     type: 'updateStockFlows';
     payload: UpdateStockFlowsPayload;
 }
-export type JsonModelOperation = UpsertStockOp | UpsertFlowOp | UpsertAuxOp | UpsertModuleOp | DeleteVariableOp | RenameVariableOp | UpsertViewOp | DeleteViewOp | UpdateStockFlowsOp;
+export interface SetEquationOp {
+    type: 'setEquation';
+    payload: SetEquationPayload;
+}
+export interface SetUnitsOp {
+    type: 'setUnits';
+    payload: SetUnitsPayload;
+}
+export interface SetNotesOp {
+    type: 'setNotes';
+    payload: SetNotesPayload;
+}
+export interface SetLookupOp {
+    type: 'setLookup';
+    payload: SetLookupPayload;
+}
+export type JsonModelOperation = UpsertStockOp | UpsertFlowOp | UpsertAuxOp | UpsertModuleOp | DeleteVariableOp | RenameVariableOp | UpsertViewOp | EditViewOp | DeleteViewOp | UpdateStockFlowsOp | SetEquationOp | SetUnitsOp | SetNotesOp | SetLookupOp;
 export type JsonProjectOperation = SetSimSpecsOp | AddModelOp;
 export interface JsonModelPatch {
     name: string;
