@@ -1,4 +1,4 @@
-import { WorkerResponse, WorkerState, WorkerProjectHandle } from './worker-protocol';
+import { WorkerResponse } from './worker-protocol';
 type PostMessageFn = (msg: WorkerResponse, transfer?: Transferable[]) => void;
 export declare class WorkerServer {
     private backend;
@@ -10,8 +10,6 @@ export declare class WorkerServer {
     private simHandles;
     private projectChildren;
     constructor(postMessage: PostMessageFn);
-    get currentState(): WorkerState;
-    getProjectChildCount(projectHandle: WorkerProjectHandle): number | undefined;
     handleMessage(msg: unknown): void;
     private allocHandle;
     private getProjectHandle;

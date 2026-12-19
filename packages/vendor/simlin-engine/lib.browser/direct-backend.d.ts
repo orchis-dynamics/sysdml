@@ -1,4 +1,4 @@
-import { EngineBackend, ProjectHandle, ModelHandle, SimHandle, SimEngine } from './backend';
+import { EngineBackend, ProjectHandle, ModelHandle, SimHandle, SimEngine, SimResults } from './backend';
 import { SimlinJsonFormat, ErrorDetail } from './internal/types';
 import { Loop, Link } from './types';
 import { JsonProjectPatch } from './json-types';
@@ -34,6 +34,7 @@ export declare class DirectBackend implements EngineBackend {
     modelGetName(handle: ModelHandle): string;
     modelDispose(handle: ModelHandle): void;
     modelGetIncomingLinks(handle: ModelHandle, varName: string): string[];
+    modelGetIncomingLinksOf(handle: ModelHandle, varNames: readonly string[]): (string[] | null)[];
     modelGetLinks(handle: ModelHandle): Link[];
     modelGetLoops(handle: ModelHandle): Loop[];
     modelGetLatexEquation(handle: ModelHandle, ident: string): string | null;
@@ -45,6 +46,7 @@ export declare class DirectBackend implements EngineBackend {
     private releaseWasmSimState;
     simDispose(handle: SimHandle): void;
     private wasmSlot;
+    private throwIfWasmRuntimeError;
     simRunTo(handle: SimHandle, time: number): void;
     simRunToEnd(handle: SimHandle): void;
     simReset(handle: SimHandle): void;
@@ -54,6 +56,7 @@ export declare class DirectBackend implements EngineBackend {
     simSetValue(handle: SimHandle, name: string, value: number): void;
     simGetSeries(handle: SimHandle, name: string): Float64Array;
     simGetVarNames(handle: SimHandle): string[];
+    simGetResults(handle: SimHandle): SimResults;
     simGetLinks(handle: SimHandle): Link[];
 }
 //# sourceMappingURL=direct-backend.d.ts.map

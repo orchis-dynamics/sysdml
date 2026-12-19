@@ -60,6 +60,7 @@ export const VALID_REQUEST_TYPES = new Set([
     'modelGetName',
     'modelDispose',
     'modelGetIncomingLinks',
+    'modelGetIncomingLinksOf',
     'modelGetLinks',
     'modelGetLoops',
     'modelGetLatexEquation',
@@ -77,6 +78,7 @@ export const VALID_REQUEST_TYPES = new Set([
     'simSetValue',
     'simGetSeries',
     'simGetVarNames',
+    'simGetResults',
     'simGetLinks',
 ]);
 export function isValidRequest(msg) {

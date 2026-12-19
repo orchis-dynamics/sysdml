@@ -3,8 +3,8 @@ import { simlin_project_open_xmile, simlin_project_open_vensim, simlin_project_s
 import { simlin_model_ref, simlin_model_unref, simlin_model_get_name, simlin_model_get_incoming_links, simlin_model_get_links as simlin_model_get_links_fn, simlin_model_get_latex_equation, simlin_model_get_var_names, simlin_model_get_var_json, simlin_model_get_sim_specs_json, } from './internal/model';
 import { simlin_sim_new, simlin_sim_unref, simlin_sim_run_to, simlin_sim_run_to_end, simlin_sim_reset, simlin_sim_get_stepcount, simlin_sim_get_value, simlin_sim_set_value, simlin_sim_get_series, simlin_sim_get_var_names as simlin_sim_get_var_names_fn, } from './internal/sim';
 import { simlin_analyze_get_loops, simlin_analyze_get_links, simlin_analyze_links_from_wasm_results, readLoops, readLinks, simlin_free_loops, simlin_free_links, } from './internal/analysis';
-import { readAllErrorDetails, simlin_error_free } from './internal/error';
-import { simlin_model_compile_to_wasm, parseWasmLayout, readStridedSeries, } from './internal/wasmgen';
+import { SimlinError, readAllErrorDetails, simlin_error_free } from './internal/error';
+import { simlin_model_compile_to_wasm, parseWasmLayout, readStridedSeries, decodeWasmError, } from './internal/wasmgen';
 import { canonicalizeIdent } from './internal/canonicalize';
 import { SimlinLinkPolarity, } from './internal/types';
 import { LinkPolarity } from './types';
@@ -50,6 +50,7 @@ function convertLinks(linksPtr) {
             polarity: convertLinkPolarity(link.polarity),
             score: link.score ?? undefined,
             relativeScore: link.relativeScore ?? undefined,
+            scoredInputCount: link.scoredInputCount,
         }));
     }
     finally {
@@ -233,6 +234,19 @@ export class DirectBackend {
     modelGetIncomingLinks(handle, varName) {
         return simlin_model_get_incoming_links(this.getModelPtr(handle), varName);
     }
+    modelGetIncomingLinksOf(handle, varNames) {
+        return varNames.map((name) => {
+            try {
+                return this.modelGetIncomingLinks(handle, name);
+            }
+            catch (e) {
+                if (e instanceof SimlinError) {
+                    return null;
+                }
+                throw e;
+            }
+        });
+    }
     modelGetLinks(handle) {
         const linksPtr = simlin_model_get_links_fn(this.getModelPtr(handle));
         return convertLinks(linksPtr);
@@ -335,10 +349,18 @@ export class DirectBackend {
         }
         return slot;
     }
+    throwIfWasmRuntimeError(exports) {
+        const err = decodeWasmError(exports.get_error());
+        if (err === undefined) {
+            return;
+        }
+        throw new Error(`simulation error ${err.code} raised by the wasm engine (conveyor plan ${err.belt})`);
+    }
     simRunTo(handle, time) {
         const entry = this.getEntry(handle, 'sim');
         if (entry.engine === 'wasm') {
             entry.wasmExports.run_to(time);
+            this.throwIfWasmRuntimeError(entry.wasmExports);
             return;
         }
         simlin_sim_run_to(entry.ptr, time);
@@ -347,6 +369,7 @@ export class DirectBackend {
         const entry = this.getEntry(handle, 'sim');
         if (entry.engine === 'wasm') {
             entry.wasmExports.run_to(entry.wasmStopTime);
+            this.throwIfWasmRuntimeError(entry.wasmExports);
             return;
         }
         simlin_sim_run_to_end(entry.ptr);
@@ -410,6 +433,13 @@ export class DirectBackend {
             return names;
         }
         return simlin_sim_get_var_names_fn(entry.ptr);
+    }
+    simGetResults(handle) {
+        const varNames = this.simGetVarNames(handle);
+        const stepCount = this.simGetStepCount(handle);
+        const values = new Float64Array(varNames.length * stepCount);
+        varNames.forEach((name, i) => values.set(this.simGetSeries(handle, name), i * stepCount));
+        return { varNames, stepCount, values };
     }
     simGetLinks(handle) {
         const entry = this.getEntry(handle, 'sim');

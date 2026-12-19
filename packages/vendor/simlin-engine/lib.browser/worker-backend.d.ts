@@ -1,4 +1,4 @@
-import type { EngineBackend, ProjectHandle, ModelHandle, SimHandle, SimEngine } from './backend';
+import type { EngineBackend, ProjectHandle, ModelHandle, SimHandle, SimEngine, SimResults } from './backend';
 import type { ErrorDetail, SimlinJsonFormat } from './internal/types';
 import type { Loop, Link } from './types';
 import type { JsonProjectPatch } from './json-types';
@@ -22,6 +22,7 @@ export declare class WorkerBackend implements EngineBackend {
     private processNext;
     private resolveWasmSource;
     init(wasmSource?: WasmSourceProvider): Promise<void>;
+    private load;
     isInitialized(): boolean;
     reset(): Promise<void>;
     handleWorkerError(error: Error): void;
@@ -46,6 +47,7 @@ export declare class WorkerBackend implements EngineBackend {
     modelGetName(handle: ModelHandle): Promise<string>;
     modelDispose(handle: ModelHandle): Promise<void>;
     modelGetIncomingLinks(handle: ModelHandle, varName: string): Promise<string[]>;
+    modelGetIncomingLinksOf(handle: ModelHandle, varNames: readonly string[]): Promise<(string[] | null)[]>;
     modelGetLinks(handle: ModelHandle): Promise<Link[]>;
     modelGetLoops(handle: ModelHandle): Promise<Loop[]>;
     modelGetLatexEquation(handle: ModelHandle, ident: string): Promise<string | null>;
@@ -63,6 +65,7 @@ export declare class WorkerBackend implements EngineBackend {
     simSetValue(handle: SimHandle, name: string, value: number): Promise<void>;
     simGetSeries(handle: SimHandle, name: string): Promise<Float64Array>;
     simGetVarNames(handle: SimHandle): Promise<string[]>;
+    simGetResults(handle: SimHandle): Promise<SimResults>;
     simGetLinks(handle: SimHandle): Promise<Link[]>;
 }
 export {};

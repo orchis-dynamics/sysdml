@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SimlinLoopPolarity = exports.SimlinLinkPolarity = exports.SimlinJsonFormat = exports.SimlinErrorSeverity = exports.SimlinUnitErrorKind = exports.SimlinErrorKind = exports.SimlinErrorCode = void 0;
+exports.SimlinLoopPolarity = exports.SimlinLinkPolarity = exports.SimlinJsonFormat = exports.SimlinReadPast = exports.SimlinErrorSeverity = exports.SimlinUnitErrorKind = exports.SimlinErrorKind = exports.SimlinErrorCode = void 0;
 var SimlinErrorCode;
 (function (SimlinErrorCode) {
     SimlinErrorCode[SimlinErrorCode["NoError"] = 0] = "NoError";
@@ -49,6 +49,7 @@ var SimlinErrorCode;
     SimlinErrorCode[SimlinErrorCode["DuplicateUnit"] = 43] = "DuplicateUnit";
     SimlinErrorCode[SimlinErrorCode["ExpectedModule"] = 44] = "ExpectedModule";
     SimlinErrorCode[SimlinErrorCode["ExpectedIdent"] = 45] = "ExpectedIdent";
+    SimlinErrorCode[SimlinErrorCode["Interrupted"] = 46] = "Interrupted";
 })(SimlinErrorCode || (exports.SimlinErrorCode = SimlinErrorCode = {}));
 var SimlinErrorKind;
 (function (SimlinErrorKind) {
@@ -70,6 +71,12 @@ var SimlinErrorSeverity;
     SimlinErrorSeverity[SimlinErrorSeverity["Error"] = 0] = "Error";
     SimlinErrorSeverity[SimlinErrorSeverity["Warning"] = 1] = "Warning";
 })(SimlinErrorSeverity || (exports.SimlinErrorSeverity = SimlinErrorSeverity = {}));
+var SimlinReadPast;
+(function (SimlinReadPast) {
+    SimlinReadPast[SimlinReadPast["None"] = 0] = "None";
+    SimlinReadPast[SimlinReadPast["BeforeFirst"] = 1] = "BeforeFirst";
+    SimlinReadPast[SimlinReadPast["AfterLast"] = 2] = "AfterLast";
+})(SimlinReadPast || (exports.SimlinReadPast = SimlinReadPast = {}));
 var SimlinJsonFormat;
 (function (SimlinJsonFormat) {
     SimlinJsonFormat[SimlinJsonFormat["Native"] = 0] = "Native";

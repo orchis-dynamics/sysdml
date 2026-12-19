@@ -27,6 +27,7 @@ export declare class Model {
     timeSpec(): Promise<TimeSpec>;
     loops(): Promise<readonly Loop[]>;
     getIncomingLinks(varName: string): Promise<string[]>;
+    getIncomingLinksOf(varNames: readonly string[]): Promise<ReadonlyMap<string, readonly string[]>>;
     getLinks(): Promise<Link[]>;
     explain(variable: string): Promise<string>;
     getLatexEquation(ident: string): Promise<string | null>;

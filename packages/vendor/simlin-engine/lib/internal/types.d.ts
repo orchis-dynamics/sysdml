@@ -52,7 +52,8 @@ export declare enum SimlinErrorCode {
     ExpectedIntegerOne = 42,
     DuplicateUnit = 43,
     ExpectedModule = 44,
-    ExpectedIdent = 45
+    ExpectedIdent = 45,
+    Interrupted = 46
 }
 export declare enum SimlinErrorKind {
     Project = 0,
@@ -70,6 +71,11 @@ export declare enum SimlinUnitErrorKind {
 export declare enum SimlinErrorSeverity {
     Error = 0,
     Warning = 1
+}
+export declare enum SimlinReadPast {
+    None = 0,
+    BeforeFirst = 1,
+    AfterLast = 2
 }
 export declare enum SimlinJsonFormat {
     Native = 0,
@@ -98,6 +104,11 @@ export interface ErrorDetail {
     unitErrorKind: SimlinUnitErrorKind;
     severity: SimlinErrorSeverity;
     details: string | null;
+    elementName: string | null;
+    readPastDimension: string | null;
+    readPast: SimlinReadPast;
+    mismatchedReadVariable: string | null;
+    mismatchedReadDimensions: string | null;
 }
 export interface Link {
     from: string;
@@ -105,6 +116,7 @@ export interface Link {
     polarity: SimlinLinkPolarity;
     score: Float64Array | null;
     relativeScore: Float64Array | null;
+    scoredInputCount: number;
 }
 export interface Loop {
     id: string;

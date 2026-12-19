@@ -7,7 +7,7 @@ class WorkerBackend {
         this._nextRequestId = 1;
         this._pending = new Map();
         this._initialized = false;
-        this._initializing = false;
+        this._initializing = undefined;
         this._terminated = false;
         this._storedWasmConfig = null;
         this._queue = [];
@@ -80,6 +80,9 @@ class WorkerBackend {
             const resolved = await source();
             return this.resolveWasmSource(resolved);
         }
+        if (source instanceof WebAssembly.Module) {
+            return { module: source };
+        }
         if (source instanceof Uint8Array) {
             if (source.buffer instanceof ArrayBuffer &&
                 source.byteOffset === 0 &&
@@ -94,39 +97,44 @@ class WorkerBackend {
         if (source instanceof URL) {
             return { url: source.toString() };
         }
-        return { url: source };
+        if (typeof source === 'string') {
+            return { url: source };
+        }
+        const exhaustive = source;
+        throw new Error(`unsupported wasm source: ${String(exhaustive)}`);
     }
-    async init(wasmSource) {
-        if (this._initialized || this._initializing) {
-            return;
+    init(wasmSource) {
+        if (this._initialized) {
+            return Promise.resolve();
         }
-        this._initializing = true;
-        try {
-            if (this._storedWasmConfig) {
-                const resolved = await this.resolveWasmSource(this._storedWasmConfig.source);
-                if (resolved) {
-                    const transfer = resolved.buffer ? [resolved.buffer] : undefined;
-                    await this.sendRequest((requestId) => ({
-                        type: 'configureWasm',
-                        requestId,
-                        config: { source: resolved.buffer, url: resolved.url },
-                    }), transfer);
-                }
-                this._storedWasmConfig = null;
+        this._initializing ?? (this._initializing = this.load(wasmSource).finally(() => {
+            this._initializing = undefined;
+        }));
+        return this._initializing;
+    }
+    async load(wasmSource) {
+        if (this._storedWasmConfig) {
+            const resolved = await this.resolveWasmSource(this._storedWasmConfig.source);
+            if (resolved) {
+                const transfer = resolved.buffer ? [resolved.buffer] : undefined;
+                await this.sendRequest((requestId) => ({
+                    type: 'configureWasm',
+                    requestId,
+                    config: { source: resolved.buffer, url: resolved.url, module: resolved.module },
+                }), transfer);
             }
-            const resolved = await this.resolveWasmSource(wasmSource);
-            const transfer = resolved?.buffer ? [resolved.buffer] : undefined;
-            await this.sendRequest((requestId) => ({
-                type: 'init',
-                requestId,
-                wasmSource: resolved?.buffer,
-                wasmUrl: resolved?.url,
-            }), transfer);
-            this._initialized = true;
+            this._storedWasmConfig = null;
         }
-        finally {
-            this._initializing = false;
-        }
+        const resolved = await this.resolveWasmSource(wasmSource);
+        const transfer = resolved?.buffer ? [resolved.buffer] : undefined;
+        await this.sendRequest((requestId) => ({
+            type: 'init',
+            requestId,
+            wasmSource: resolved?.buffer,
+            wasmUrl: resolved?.url,
+            wasmModule: resolved?.module,
+        }), transfer);
+        this._initialized = true;
     }
     isInitialized() {
         return this._initialized;
@@ -141,7 +149,7 @@ class WorkerBackend {
     handleWorkerError(error) {
         this._terminated = true;
         this._initialized = false;
-        this._initializing = false;
+        this._initializing = undefined;
         this._processing = false;
         const queuedEntries = this._queue;
         this._queue = [];
@@ -156,7 +164,7 @@ class WorkerBackend {
     terminate() {
         this._terminated = true;
         this._initialized = false;
-        this._initializing = false;
+        this._initializing = undefined;
         this._processing = false;
         const error = new Error('WorkerBackend terminated');
         const queuedEntries = this._queue;
@@ -321,6 +329,14 @@ class WorkerBackend {
             varName,
         }));
     }
+    modelGetIncomingLinksOf(handle, varNames) {
+        return this.sendRequest((requestId) => ({
+            type: 'modelGetIncomingLinksOf',
+            requestId,
+            handle,
+            varNames,
+        }));
+    }
     modelGetLinks(handle) {
         return this.sendRequest((requestId) => ({
             type: 'modelGetLinks',
@@ -447,6 +463,13 @@ class WorkerBackend {
     simGetVarNames(handle) {
         return this.sendRequest((requestId) => ({
             type: 'simGetVarNames',
+            requestId,
+            handle,
+        }));
+    }
+    simGetResults(handle) {
+        return this.sendRequest((requestId) => ({
+            type: 'simGetResults',
             requestId,
             handle,
         }));

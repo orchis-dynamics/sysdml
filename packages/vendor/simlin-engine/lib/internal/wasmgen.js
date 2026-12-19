@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.decodeWasmError = decodeWasmError;
 exports.simlin_model_compile_to_wasm = simlin_model_compile_to_wasm;
 exports.parseWasmLayout = parseWasmLayout;
 exports.readStridedSeries = readStridedSeries;
@@ -7,6 +8,13 @@ const wasm_1 = require("@simlin/engine/internal/wasm");
 const memory_1 = require("./memory");
 const error_1 = require("./error");
 const textDecoder = new TextDecoder();
+function decodeWasmError(word) {
+    const code = Number(BigInt.asUintN(32, word));
+    if (code === 0) {
+        return undefined;
+    }
+    return { code, belt: Number(BigInt.asUintN(32, word >> 32n)) };
+}
 function simlin_model_compile_to_wasm(model, enableLtm) {
     const fn = (0, wasm_1.getExports)().simlin_model_compile_to_wasm;
     const outWasmPtr = (0, memory_1.allocOutPtr)();

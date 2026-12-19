@@ -107,7 +107,7 @@ export function simlin_analyze_get_relative_loop_score(sim, loopId, stepCount) {
     }
 }
 const LOOP_SIZE = 40;
-const LINK_SIZE = 28;
+const LINK_SIZE = 32;
 const PTR_SIZE = 4;
 let structSizesValidated = false;
 function ensureStructSizesValidated() {
@@ -190,6 +190,7 @@ export function readLinks(linksPtr) {
         const scoreLen = view.getUint32(ptr + 16, true);
         const relScorePtr = view.getUint32(ptr + 20, true);
         const relScoreLen = view.getUint32(ptr + 24, true);
+        const scoredInputCount = view.getUint32(ptr + 28, true);
         const from = wasmToString(fromPtr) ?? '';
         const to = wasmToString(toPtr) ?? '';
         let score = null;
@@ -200,7 +201,7 @@ export function readLinks(linksPtr) {
         if (relScorePtr !== 0 && relScoreLen > 0) {
             relativeScore = readFloat64Array(relScorePtr, relScoreLen);
         }
-        links.push({ from, to, polarity, score, relativeScore });
+        links.push({ from, to, polarity, score, relativeScore, scoredInputCount });
     }
     return links;
 }

@@ -192,10 +192,12 @@ describe("SimlinSimulator", () => {
 			buildIRAllowingWarnings(nonMultipleSaveStepModel),
 		);
 		expect(result.diagnostics).toHaveLength(0);
-		expect(result.rows.map((row) => row.time)).toEqual([
-			0, 1.2000000000000002, 2.4, 3.5999999999999996, 4.8, 6.000000000000001,
-			7.200000000000002, 8.400000000000002, 9.600000000000003,
-		]);
+		const expectedTimes = [0, 1.2, 2.4, 3.6, 4.8, 6, 7.2, 8.4, 9.6];
+		const actualTimes = result.rows.map((row) => row.time);
+		expect(actualTimes).toHaveLength(expectedTimes.length);
+		actualTimes.forEach((time, index) => {
+			expect(time).toBeCloseTo(expectedTimes[index], 9);
+		});
 	});
 
 	test("snapped near-multiple save_step keeps the full horizon", async () => {

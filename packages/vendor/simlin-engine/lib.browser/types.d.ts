@@ -233,6 +233,7 @@ export interface Link {
     readonly polarity: LinkPolarity;
     readonly score?: Float64Array;
     readonly relativeScore?: Float64Array;
+    readonly scoredInputCount: number;
 }
 export interface Loop {
     readonly id: string;
@@ -246,5 +247,6 @@ export interface DominantPeriod {
     readonly dominantLoops: readonly string[];
     readonly startTime: number;
     readonly endTime: number;
+    readonly partition: number | null;
 }
 //# sourceMappingURL=types.d.ts.map

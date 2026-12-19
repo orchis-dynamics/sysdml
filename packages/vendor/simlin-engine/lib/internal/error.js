@@ -64,6 +64,11 @@ function readErrorDetail(ptr) {
     const unitErrorKind = view.getUint32(ptr + 24, true);
     const severity = view.getUint32(ptr + 28, true);
     const detailsPtr = view.getUint32(ptr + 32, true);
+    const elementNamePtr = view.getUint32(ptr + 36, true);
+    const readPastDimensionPtr = view.getUint32(ptr + 40, true);
+    const readPast = view.getUint32(ptr + 44, true);
+    const mismatchedReadVariablePtr = view.getUint32(ptr + 48, true);
+    const mismatchedReadDimensionsPtr = view.getUint32(ptr + 52, true);
     return {
         code,
         message: (0, memory_1.wasmToString)(messagePtr),
@@ -75,6 +80,11 @@ function readErrorDetail(ptr) {
         unitErrorKind,
         severity,
         details: (0, memory_1.wasmToString)(detailsPtr),
+        elementName: (0, memory_1.wasmToString)(elementNamePtr),
+        readPastDimension: (0, memory_1.wasmToString)(readPastDimensionPtr),
+        readPast,
+        mismatchedReadVariable: (0, memory_1.wasmToString)(mismatchedReadVariablePtr),
+        mismatchedReadDimensions: (0, memory_1.wasmToString)(mismatchedReadDimensionsPtr),
     };
 }
 function readAllErrorDetails(err) {

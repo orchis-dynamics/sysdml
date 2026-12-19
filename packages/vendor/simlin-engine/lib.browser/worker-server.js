@@ -14,12 +14,6 @@ export class WorkerServer {
         this.backend = new DirectBackend();
         this.postMessage = postMessage;
     }
-    get currentState() {
-        return this.state;
-    }
-    getProjectChildCount(projectHandle) {
-        return this.projectChildren.get(projectHandle)?.size;
-    }
     handleMessage(msg) {
         if (!isValidRequest(msg)) {
             return;
@@ -100,9 +94,7 @@ export class WorkerServer {
                 this.state = WorkerState.INITIALIZING;
                 const wasmSource = request.wasmSource
                     ? new Uint8Array(request.wasmSource)
-                    : request.wasmUrl
-                        ? request.wasmUrl
-                        : undefined;
+                    : (request.wasmModule ?? request.wasmUrl ?? undefined);
                 this.backend
                     .init(wasmSource)
                     .then(() => {
@@ -136,7 +128,7 @@ export class WorkerServer {
     }
     handleConfigureWasm(request) {
         const { requestId, config } = request;
-        const source = config.source ? new Uint8Array(config.source) : config.url;
+        const source = config.source ? new Uint8Array(config.source) : (config.module ?? config.url);
         this.backend.configureWasm(source !== undefined ? { source } : {});
         this.sendSuccess(requestId, undefined);
     }
@@ -251,6 +243,11 @@ export class WorkerServer {
                 this.sendSuccess(requestId, this.backend.modelGetIncomingLinks(handle, request.varName));
                 return;
             }
+            case 'modelGetIncomingLinksOf': {
+                const handle = this.getModelHandle(request.handle);
+                this.sendSuccess(requestId, this.backend.modelGetIncomingLinksOf(handle, request.varNames));
+                return;
+            }
             case 'modelGetLinks': {
                 const handle = this.getModelHandle(request.handle);
                 this.sendSuccess(requestId, this.backend.modelGetLinks(handle));
@@ -347,6 +344,12 @@ export class WorkerServer {
             case 'simGetVarNames': {
                 const handle = this.getSimHandle(request.handle);
                 this.sendSuccess(requestId, this.backend.simGetVarNames(handle));
+                return;
+            }
+            case 'simGetResults': {
+                const handle = this.getSimHandle(request.handle);
+                const result = this.backend.simGetResults(handle);
+                this.postMessage({ type: 'success', requestId, result }, [result.values.buffer]);
                 return;
             }
             case 'simGetLinks': {

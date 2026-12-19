@@ -8,7 +8,7 @@ export { errorCodeDescription, ErrorCode } from './errors';
 export * from './types';
 export * from './json-types';
 export type { ErrorDetail } from './internal/types';
-export { SimlinErrorKind, SimlinUnitErrorKind } from './internal/types';
+export { SimlinErrorKind, SimlinErrorSeverity, SimlinUnitErrorKind } from './internal/types';
 export type { EngineBackend, ProjectHandle, ModelHandle, SimHandle } from './backend';
 export type { WasmConfig, WasmSource, WasmSourceProvider } from '@simlin/engine/internal/wasm';
 export declare function configureWasm(config: import('@simlin/engine/internal/wasm').WasmConfig): void;

@@ -1,7 +1,6 @@
 {
   "name": "@simlin/engine",
   "version": "2.0.0",
-  "private": true,
   "description": "an engine for building, running and analyzing system dynamics models",
   "repository": {
     "type": "git",
@@ -31,9 +30,9 @@
       "node": "./lib/internal/wasm.node.js"
     },
     "./internal/backend-factory": {
-      "types": "./lib/backend-factory.node.d.ts",
+      "types": "./lib/backend-factory.direct.d.ts",
       "module": "./lib.browser/backend-factory.browser.js",
-      "node": "./lib/backend-factory.node.js"
+      "node": "./lib/backend-factory.direct.js"
     },
     "./*": {
       "types": "./lib/*.d.ts",
@@ -47,5 +46,6 @@
     "lib.browser",
     "core/libsimlin.wasm",
     "core/libsimlin-browser.wasm"
-  ]
+  ],
+  "private": true
 }

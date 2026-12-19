@@ -14,6 +14,7 @@ export type WorkerRequest = {
     requestId: number;
     wasmSource?: ArrayBuffer;
     wasmUrl?: string;
+    wasmModule?: WebAssembly.Module;
 } | {
     type: 'isInitialized';
     requestId: number;
@@ -26,6 +27,7 @@ export type WorkerRequest = {
     config: {
         source?: ArrayBuffer;
         url?: string;
+        module?: WebAssembly.Module;
     };
 } | {
     type: 'projectOpenXmile';
@@ -117,6 +119,11 @@ export type WorkerRequest = {
     handle: WorkerModelHandle;
     varName: string;
 } | {
+    type: 'modelGetIncomingLinksOf';
+    requestId: number;
+    handle: WorkerModelHandle;
+    varNames: readonly string[];
+} | {
     type: 'modelGetLinks';
     requestId: number;
     handle: WorkerModelHandle;
@@ -193,6 +200,10 @@ export type WorkerRequest = {
     name: string;
 } | {
     type: 'simGetVarNames';
+    requestId: number;
+    handle: WorkerSimHandle;
+} | {
+    type: 'simGetResults';
     requestId: number;
     handle: WorkerSimHandle;
 } | {

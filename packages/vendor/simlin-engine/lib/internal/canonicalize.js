@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.canonicalizeIdent = canonicalizeIdent;
 const LITERAL_PERIOD_SENTINEL = '\u{2024}';
 const MODULE_SEPARATOR = '\u{00B7}';
+const OUTER_WHITESPACE = /^\p{White_Space}+|\p{White_Space}+$/gu;
 function splitIdentifierParts(s) {
     const parts = [];
     let remaining = s;
@@ -70,7 +71,7 @@ function replaceWhitespaceWithUnderscore(s) {
     return result;
 }
 function canonicalizeIdent(name) {
-    const trimmed = name.trim();
+    const trimmed = name.replace(OUTER_WHITESPACE, '');
     let canonical = '';
     for (const part of splitIdentifierParts(trimmed)) {
         const isQuoted = part.length >= 2 && part.charCodeAt(0) === 0x22 && part.charCodeAt(part.length - 1) === 0x22;
